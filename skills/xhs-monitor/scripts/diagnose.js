@@ -9,6 +9,7 @@ const path = require('path');
 const CONFIG = require('./config');
 
 const AUTH_FILE = path.join(__dirname, '../memory/xhs-auth.json');
+const DEBUG_DIR = CONFIG.debugDir;
 
 async function diagnose() {
   const storageState = JSON.parse(fs.readFileSync(AUTH_FILE, 'utf8'));
@@ -31,8 +32,10 @@ async function diagnose() {
   await page.waitForTimeout(3000);
   
   // 截图保存
-  await page.screenshot({ path: './memory/diagnose-search.png' });
-  console.log('搜索结果页已截图: ./memory/diagnose-search.png');
+  fs.mkdirSync(DEBUG_DIR, { recursive: true });
+  const screenshotPath = path.join(DEBUG_DIR, 'diagnose-search.png');
+  await page.screenshot({ path: screenshotPath });
+  console.log(`搜索结果页已截图: ${screenshotPath}`);
   
   // 分析页面结构
   const structure = await page.evaluate(() => {

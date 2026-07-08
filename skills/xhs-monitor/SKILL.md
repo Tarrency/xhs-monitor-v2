@@ -112,7 +112,7 @@ node scripts/controller.js test            # 测试推送
 
 ### 3. 查看报告
 
-报告保存在 `skills/xhs-monitor/memory/xhs-monitor/`：
+报告保存在 `skills/xhs-monitor/memory/reports/`：
 - `xhs_report_YYYY-MM-DD.json` - 原始数据
 - `xhs_push_YYYY-MM-DD.txt` - 飞书推送预览
 
@@ -120,7 +120,7 @@ node scripts/controller.js test            # 测试推送
 
 ## 2026-07-08 海飞丝洗发露 真实报告摘要
 
-来源：`skills/xhs-monitor/memory/xhs-monitor/xhs_report_2026-07-08.json`
+来源：`skills/xhs-monitor/memory/reports/xhs_report_2026-07-08.json`
 
 ### 数据概况
 
@@ -276,7 +276,7 @@ node scripts/controller.js test            # 测试推送
 
 ### 推送失败
 - ❓ 检查 `config.js` 中 feishuUser ID 是否正确
-- ❓ 检查报告文件是否生成在 `skills/xhs-monitor/memory/xhs-monitor/`
+- ❓ 检查报告文件是否生成在 `skills/xhs-monitor/memory/reports/`
 
 ---
 
@@ -322,8 +322,8 @@ config-pantene.js
 
 ## 参考资料
 
-- 最新报告：`skills/xhs-monitor/memory/xhs-monitor/xhs_report_2026-07-08.json`
-- 推送预览：`skills/xhs-monitor/memory/xhs-monitor/xhs_push_2026-07-08.txt`
+- 最新报告：`skills/xhs-monitor/memory/reports/xhs_report_YYYY-MM-DD.json`
+- 推送预览：`skills/xhs-monitor/memory/reports/xhs_push_YYYY-MM-DD.txt`
 - 抓取脚本：`scripts/crawler-firefox.js`
 - 登录脚本：`scripts/login-firefox.js`
 - 配置文件：`scripts/config.js`

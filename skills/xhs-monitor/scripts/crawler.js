@@ -10,6 +10,7 @@
  */
 
 const CONFIG = require('./config');
+const { getToday } = require('./daily-report');
 
 /**
  * 分析文本情感
@@ -90,7 +91,7 @@ async function crawl() {
   }
   
   return {
-    date: new Date().toISOString().split('T')[0],
+    date: getToday(),
     brand: CONFIG.brand,
     results,
     generatedAt: new Date().toISOString()

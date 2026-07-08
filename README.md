@@ -1,4 +1,4 @@
-# xhs-monitor-v2
+# xhs-monitor-v3
 
 小红书舆情监控 Skill — 通过 Playwright + Firefox 自动抓取小红书笔记，筛选「一周内」内容，分析负面舆情并生成报告。
 
@@ -19,19 +19,18 @@
 ## 安装
 
 ```bash
-# 1. 克隆项目
-git clone <repo-url>
-cd xhs-monitor-v2
+# 1. 克隆项目并进入 skill 目录
+git clone https://github.com/Tarrency/xhs-monitor-v3.git
+cd xhs-monitor-v3/skills/xhs-monitor
 
-# 2. 进入 skill 目录
-cd skills/xhs-monitor
-
-# 3. 安装 npm 依赖
+# 2. 安装 npm 依赖
 npm install
 
-# 4. 安装 Playwright 的 Firefox 浏览器（首次必须）
+# 3. 安装 Playwright 的 Firefox 浏览器（首次必须）
 node node_modules/playwright/cli.js install firefox
 ```
+
+> 若已在项目根目录，直接 `cd skills/xhs-monitor` 即可，无需再 clone。
 
 如果 `npx playwright install firefox` 报 Permission denied，用上面的 `node node_modules/playwright/cli.js install firefox` 即可。
 
@@ -78,7 +77,7 @@ node scripts/crawler-firefox.js
 报告输出目录：
 
 ```
-skills/xhs-monitor/memory/xhs-monitor/
+skills/xhs-monitor/memory/reports/
 ├── xhs_report_2026-07-08.json   # 完整抓取数据
 └── xhs_push_2026-07-08.txt      # 飞书推送预览
 ```
@@ -97,7 +96,7 @@ node scripts/controller.js test            # 测试推送预览
 node scripts/controller.js check           # 检查是否到推送时间（20:00）
 
 # 诊断工具
-node scripts/diagnose.js                   # 截图分析搜索页结构（需已登录）
+node scripts/diagnose.js                   # 截图分析搜索页结构（输出到 memory/debug/）
 ```
 
 ---
@@ -136,7 +135,8 @@ skills/xhs-monitor/
 │   └── push.js           ← 飞书推送
 └── memory/
     ├── xhs-auth.json     ← 登录 Cookie
-    └── xhs-monitor/      ← 报告输出
+    ├── reports/          ← 报告输出
+    └── debug/            ← 调试截图
 ```
 
 **在 Cursor 中使用：**
@@ -157,7 +157,7 @@ skills/xhs-monitor/
 ## 项目结构
 
 ```
-xhs-monitor-v2/
+xhs-monitor-v3/
 ├── README.md                          # 本文件
 ├── memory/
 │   └── xhs-monitor-lessons.md         # 经验总结
@@ -168,9 +168,10 @@ xhs-monitor-v2/
         ├── scripts/                   # 执行脚本
         └── memory/
             ├── xhs-auth.json          # 登录态（gitignore 建议忽略）
-            └── xhs-monitor/           # 报告输出
-                ├── xhs_report_*.json
-                └── xhs_push_*.txt
+            ├── reports/               # 报告输出
+            │   ├── xhs_report_*.json
+            │   └── xhs_push_*.txt
+            └── debug/                 # 调试截图
 ```
 
 ---
@@ -187,7 +188,7 @@ xhs-monitor-v2/
 不要直接跳转笔记 URL，需在搜索结果页点击卡片打开弹层。
 
 **Q: 报告在哪里？**  
-`skills/xhs-monitor/memory/xhs-monitor/`，不是项目根目录的 `memory/`。
+`skills/xhs-monitor/memory/reports/`，不是项目根目录的 `memory/`。
 
 **Q: 如何换监控品牌？**  
 改 `scripts/config.js` 里的 `brand` 和 `keywords`，重新登录后抓取即可。

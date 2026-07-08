@@ -73,14 +73,14 @@ const content = await browser.act({
 ## 一键执行脚本
 
 ```bash
-cd tasks/xhs-monitor
-node crawler-full.js
+cd skills/xhs-monitor
+node scripts/crawler-firefox.js
 ```
 
 ## 输出位置
 
-- 报告：`memory/xhs-monitor/xhs_report_YYYY-MM-DD.json`
-- 分析：`memory/xhs-monitor/analysis_YYYY-MM-DD.md`
+- 报告：`memory/reports/xhs_report_YYYY-MM-DD.json`
+- 分析：`memory/reports/analysis_YYYY-MM-DD.md`
 
 ## 需要帮助？
 

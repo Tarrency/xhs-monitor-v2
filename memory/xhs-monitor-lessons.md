@@ -81,8 +81,8 @@ document.querySelectorAll('a[href*="/explore/"]')
 |------|------|
 | `memory/xhs-monitor-lessons.md` | 本文档，经验总结 |
 | `skills/xhs-monitor/memory/xhs-auth.json` | 登录 Cookie |
-| `skills/xhs-monitor/memory/xhs-monitor/` | 报告输出（`xhs_report_*.json`、`xhs_push_*.txt`） |
-| ~~`skills/memory/xhs-monitor/`~~ | 旧路径，已废弃，可删除 |
+| `skills/xhs-monitor/memory/reports/` | 报告输出（`xhs_report_*.json`、`xhs_push_*.txt`） |
+| `skills/xhs-monitor/memory/debug/` | 调试截图（`diagnose-search.png` 等） |
 
 ### 相关文件
 

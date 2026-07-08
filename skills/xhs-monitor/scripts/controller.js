@@ -83,7 +83,7 @@ async function dailyPush() {
   const message = formatPushMessage(report);
   
   // 保存推送内容
-  const pushFile = path.join(DATA_DIR, `push_${today}.txt`);
+  const pushFile = path.join(DATA_DIR, `xhs_push_${today}.txt`);
   fs.writeFileSync(pushFile, message, 'utf-8');
   
   console.log('\n推送内容预览：');

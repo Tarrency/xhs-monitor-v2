@@ -54,7 +54,10 @@ module.exports = {
   detailFetchDelayMs: 4000,
 
   // 数据保存目录（报告、推送预览）
-  dataDir: path.join(__dirname, '../memory/xhs-monitor'),
+  dataDir: path.join(__dirname, '../memory/reports'),
+
+  // 调试截图目录（diagnose 等诊断脚本输出）
+  debugDir: path.join(__dirname, '../memory/debug'),
 
   // 飞书推送配置
   feishuUser: "ou_bb8d792f2e12a8b830a2a80148a0b17c",

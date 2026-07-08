@@ -11,6 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const CONFIG = require('./config');
+const { getToday } = require('./daily-report');
 
 /**
  * 格式化飞书推送消息
@@ -70,7 +71,7 @@ function formatPushMessage(report) {
  * 保存推送内容到文件
  */
 function savePushContent(date, content) {
-  const filePath = path.join(CONFIG.dataDir, `push_${date}.txt`);
+  const filePath = path.join(CONFIG.dataDir, `xhs_push_${date}.txt`);
   fs.mkdirSync(CONFIG.dataDir, { recursive: true });
   fs.writeFileSync(filePath, content, 'utf-8');
   return filePath;
@@ -105,7 +106,7 @@ async function push(reportPath) {
     report = JSON.parse(fs.readFileSync(reportPath, 'utf-8'));
   } else {
     // 查找今日报告
-    const today = new Date().toISOString().split('T')[0];
+    const today = getToday();
     const defaultPath = path.join(CONFIG.dataDir, `xhs_report_${today}.json`);
     if (fs.existsSync(defaultPath)) {
       report = JSON.parse(fs.readFileSync(defaultPath, 'utf-8'));

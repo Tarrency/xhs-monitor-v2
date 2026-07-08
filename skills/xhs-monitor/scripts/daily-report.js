@@ -10,10 +10,10 @@ const path = require('path');
 const CONFIG = require('./config');
 
 /**
- * 获取今日日期
+ * 获取今日日期（Asia/Shanghai，与 generatedAt 一致）
  */
 function getToday() {
-  return new Date().toISOString().split('T')[0];
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Shanghai' });
 }
 
 /**

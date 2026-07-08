@@ -13,6 +13,7 @@ const { firefox } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const CONFIG = require('./config');
+const { getToday } = require('./daily-report');
 
 const AUTH_FILE = path.join(__dirname, '../memory/xhs-auth.json');
 const DATA_DIR = CONFIG.dataDir;
@@ -582,7 +583,7 @@ async function crawl() {
     
     // 生成报告
     const report = {
-      date: new Date().toISOString().split('T')[0],
+      date: getToday(),
       brand: CONFIG.brand,
       generatedAt: new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }),
       summary: {
