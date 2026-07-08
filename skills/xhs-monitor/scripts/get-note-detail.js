@@ -4,8 +4,9 @@
  */
 const { firefox } = require('playwright');
 const fs = require('fs');
+const path = require('path');
 
-const AUTH_FILE = '/Users/zyb/.openclaw/workspace/skills/xhs-monitor/memory/xhs-auth.json';
+const AUTH_FILE = path.join(__dirname, '../memory/xhs-auth.json');
 
 async function main() {
   const storageState = JSON.parse(fs.readFileSync(AUTH_FILE, 'utf8'));

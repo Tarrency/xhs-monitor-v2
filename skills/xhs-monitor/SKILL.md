@@ -1,11 +1,13 @@
 ---
 name: xhs-monitor
-description: 小红书舆情监控系统 - 用于监控品牌/产品在小红书平台的负面舆情。核心功能：1) 通过浏览器抓取小红书笔记 2) 正确筛选"一周内"内容 3) 逐条阅读笔记详情判断情感 4) 生成真实数据报告 5) 推送飞书消息。适用于品牌公关、舆情监控、竞品分析等场景。
+description: 小红书舆情监控系统 - 用于监控品牌/产品在小红书平台的负面舆情。核心功能：1) 通过 Firefox 浏览器抓取小红书笔记 2) 正确筛选"一周内"内容 3) 逐条阅读笔记详情判断情感 4) 生成真实数据报告 5) 推送飞书消息。适用于品牌公关、舆情监控、竞品分析等场景。
 ---
 
 # 小红书舆情监控系统
 
 监控品牌或产品在小红书平台的负面舆情，自动抓取、分析并推送报告。
+
+当前监控品牌：**海飞丝洗发露**
 
 ## ⚠️ 关键教训（必读）
 
@@ -17,38 +19,51 @@ description: 小红书舆情监控系统 - 用于监控品牌/产品在小红书
 ### ✅ 正确执行流程
 
 ```
-1. 登录小红书网页版
-2. 搜索关键词（如："作业帮学习机 避雷"）
+1. 登录小红书网页版（node scripts/login-firefox.js）
+2. 搜索关键词（如："海飞丝洗发露 避雷"）
 3. 点击"筛选"按钮
-4. 选择"一周内" ⭐ 关键步骤
+4. 选择"一周内" → 点击"收起" ⭐ 关键步骤
 5. 提取笔记列表（获取前15-20条链接）
-6. 逐个打开笔记详情页 ⭐ 必须每条都点
+6. 对疑似负面笔记点击卡片打开详情弹层 ⭐ 必须读正文
 7. 读取完整内容（标题+正文）
 8. 根据内容判断情感 ⭐ 不是只看标题
-9. 整理报告（具体内容+链接+判定理由）
+9. 整理报告并推送飞书
 ```
 
 ### 情感判断标准
 
-| 类型 | 判断依据 | 示例 |
+| 类型 | 判断依据 | 示例（海飞丝） |
 |------|---------|------|
-| 🔴 **负面** | 明确抱怨、故障描述、不推荐、卸载、转向竞品 | "死机闪退"、"直接卸载"、"不如去问豆包" |
-| 🟢 **正面** | 推荐、好评、满意、晒单分享 | "孩子积极性上来了"、"今天刚入手" |
-| ⚪ **中性** | 咨询、问题反馈、客观对比、技术分享 | "怎么选"、"求推荐"、"打开开发者模式" |
+| 🔴 **负面** | 明确抱怨、产品问题、不推荐、退货 | "洗完很干涩还掉发"、"头皮屑越来越多"、"永久避雷" |
+| 🟢 **正面** | 推荐、好评、满意、晒单分享 | "海飞丝青苹果这个夏天好用"、"去屑还得靠TA" |
+| ⚪ **中性** | 咨询、空瓶记、购物分享、无关内容 | "今日空瓶+1"、"购物分享（125/1000）" |
 
-### 真实案例对比
+### 真实案例对比（来自 2026-07-08 抓取数据）
 
-**案例1：误判 vs 正判**
-- 标题："作业帮T50" → 看似中性
-- 实际内容："才买得T50不到2个月就这样子 死机闪退 还重起不了" → 🔴 负面
+**案例1：标题即负面，正文更实锤 ✅**
+- 标题："海飞丝洗发水使用感（避雷篇）"
+- 正文："洗完很干涩，还伴随着掉发……头皮屑越来越多，两天过后就开始痒……永久避雷了"
+- 判定：🔴 负面（匹配：掉发、痒、头皮、避雷、难用）
 
-**案例2：误判 vs 正判**
-- 标题："怎么办啊" → 看似中性求助
-- 实际内容："有bug 教材不一样 搞得乱七八糟" → 🔴 负面
+**案例2：标题避雷，正文描述全家不适 ✅**
+- 标题："海飞丝永远避雷"
+- 正文："用完海飞丝头发又痒又起头皮屑……我们家人换完这个洗发水都这样，永远不会买了"
+- 判定：🔴 负面（匹配：痒、头皮、避雷）
 
-**案例3：误判 vs 正判**
-- 标题："作业帮学习机扫描问题" → 看似问题描述
-- 实际内容："扫不出来题" → 🔴 负面（功能故障）
+**案例3：标题看似中性，正文暴露问题 ✅**
+- 标题："避雷这款海飞丝，还不给我退货"
+- 正文："更新了配方之后，这款就超级痒……还不让退货"
+- 判定：🔴 负面（产品问题 + 售后问题）
+
+**案例4：标题含"别买"但无正文 ⚠️ 需人工复核**
+- 标题："细软塌油头答应我，别买它们好吗"
+- 正文：（未抓取到）
+- 判定：疑似负面，建议打开详情确认是否针对海飞丝
+
+**案例5：标题正常，仅命中"头皮" ⚠️ 可能误判**
+- 标题："活人感秘诀：头皮别糊厚重油脂☁️"
+- 正文：（未抓取到）
+- 判定：关键词"头皮"命中，但可能是通用护发内容，需读详情排除
 
 ---
 
@@ -56,148 +71,99 @@ description: 小红书舆情监控系统 - 用于监控品牌/产品在小红书
 
 ### 1. 配置监控参数
 
-编辑 `tasks/xhs-monitor/config.yaml`：
+编辑 `scripts/config.js`：
 
-```yaml
-brand: "作业帮学习机"
-keywords:
-  - "作业帮学习机"
-  - "作业帮学习机 避雷"
-  - "作业帮学习机 差评"
-negativeKeywords:
-  - "避雷"
-  - "死机"
-  - "闪退"
-  - "bug"
-  - "退货"
-  - "售后"
-feishuUser: "user_xxx"
+```javascript
+module.exports = {
+  brand: "海飞丝洗发露",
+  keywords: [
+    "海飞丝洗发露",
+    "海飞丝洗发露 避雷",
+    "海飞丝洗发露 踩坑"
+  ],
+  negativeKeywords: [
+    "头屑", "掉发", "脱发", "过敏", "假滑", "干燥", "油腻", "痒", "头皮",
+    "假货", "变质", "异味", "刺激", "伤发",
+    "售后", "客服", "退货", "退款",
+    "避雷", "避坑", "差评", "后悔", "难用", "不好用",
+    "千万别买", "不建议", "别买", "劝退"
+  ],
+  feishuUser: "ou_xxx"
+};
 ```
 
 ### 2. 执行完整监控流程
 
 ```bash
-cd tasks/xhs-monitor
+cd skills/xhs-monitor
 
-# 方式1：一键执行（推荐）
-node crawler-full.js
+# Step 1: 登录（首次或登录过期时）
+node scripts/login-firefox.js
+# 登录完成后另开终端：touch memory/.login-complete
 
-# 方式2：分步执行
-# Step 1: 打开浏览器并登录
-node crawler-firefox.js
+# Step 2: 一键抓取 + 生成报告 + 预览推送
+node scripts/crawler-firefox.js
 
-# Step 2: 等待登录完成后，手动选择"一周内"
-
-# Step 3: 提取并分析笔记
-node analyzer.js
-
-# Step 4: 推送报告
-node pusher.js
+# Step 3: 或使用控制器
+node scripts/controller.js crawl-firefox   # 抓取
+node scripts/controller.js daily           # 推送日报
+node scripts/controller.js test            # 测试推送
 ```
 
 ### 3. 查看报告
 
-报告保存在 `memory/xhs-monitor/`：
+报告保存在 `skills/xhs-monitor/memory/xhs-monitor/`：
 - `xhs_report_YYYY-MM-DD.json` - 原始数据
-- `analysis_YYYY-MM-DD.md` - 分析报告
+- `xhs_push_YYYY-MM-DD.txt` - 飞书推送预览
 
 ---
 
-## 详细执行指南
+## 2026-07-08 海飞丝洗发露 真实报告摘要
 
-### Step 1: 打开小红书并筛选
+来源：`skills/xhs-monitor/memory/xhs-monitor/xhs_report_2026-07-08.json`
 
-```javascript
-// 打开搜索页
-await browser.open({
-  url: 'https://www.xiaohongshu.com/search_result?keyword=作业帮学习机%20避雷',
-  profile: 'openclaw'
-});
+### 数据概况
 
-// 点击筛选按钮
-await browser.act({
-  kind: 'evaluate',
-  fn: '() => { /* 找筛选按钮并点击 */ }'
-});
+| 指标 | 数值 |
+|------|------|
+| 监控品牌 | 海飞丝洗发露 |
+| 搜索关键词 | 海飞丝洗发露 / 海飞丝洗发露 避雷 / 海飞丝洗发露 踩坑 |
+| 时间范围 | 一周内 |
+| 抓取笔记 | 21 条 |
+| 疑似负面 | 6 条 |
+| 负面占比 | 28.6% |
+| 抓取时间 | 2026/7/9 01:54:19 |
 
-// 选择一周内
-await browser.act({
-  kind: 'evaluate', 
-  fn: '() => { /* 找一周内并点击 */ }'
-});
-```
+### 确认负面 TOP 3（有详情正文）
 
-### Step 2: 获取笔记列表
+**1. 海飞丝洗发水使用感（避雷篇）** 🔴
+- 👤 juhoon | 5天前 | ❤️ 1赞
+- 内容："洗完很干涩，还伴随着掉发……头皮屑越来越多，两天过后就开始痒……永久避雷了"
+- 匹配词：掉发、痒、头皮、避雷、难用
+- 🔗 https://www.xiaohongshu.com/explore/6a475f420000000007011600
 
-```javascript
-const notes = await browser.act({
-  kind: 'evaluate',
-  fn: `() => {
-    const links = document.querySelectorAll('a[href*="/explore/"]');
-    const notes = [];
-    links.forEach((link, i) => {
-      if (i < 15) {
-        notes.push({
-          url: link.href,
-          title: link.textContent?.substring(0, 50) || '无标题'
-        });
-      }
-    });
-    return JSON.stringify(notes);
-  }`
-});
-```
+**2. 海飞丝永远避雷** 🔴
+- 👤 刘大妮儿 | 昨天 | ❤️ 赞
+- 内容："用完海飞丝头发又痒又起头皮屑……我们家人换完这个洗发水都这样，永远不会买了"
+- 匹配词：痒、头皮、避雷
+- 🔗 https://www.xiaohongshu.com/explore/6a4e587d0000000021014a4a
 
-### Step 3: 逐个读取笔记详情 ⭐ 关键
+**3. 避雷这款海飞丝，还不给我退货** 🔴
+- 👤 可乐鸡翅 | 4天前 | ❤️ 1赞
+- 内容："更新了配方之后，这款就超级痒……还不让退货"
+- 匹配词：痒、退货、避雷
+- 🔗 https://www.xiaohongshu.com/explore/6a48f8d20000000011019d70
 
-```javascript
-// 必须每条都打开读取！
-for (const note of notes) {
-  await browser.open({ url: note.url });
-  
-  const detail = await browser.act({
-    kind: 'evaluate',
-    fn: `() => {
-      const title = document.querySelector('h1')?.textContent?.trim() || '';
-      const content = document.querySelector('[class*="content"]')?.textContent?.trim() || '';
-      const author = document.querySelector('[class*="author"]')?.textContent?.trim() || '';
-      return JSON.stringify({ title, content: content.substring(0, 500), author });
-    }`
-  });
-  
-  // 根据完整内容判断情感
-  const sentiment = analyzeSentiment(detail.title, detail.content);
-}
-```
+### 主要问题分类
 
-### Step 4: 情感分析函数
+- **使用体验问题**：干涩、掉发、越洗越痒（2条）
+- **去屑效果反向**：头屑增多、头皮痒（2条）
+- **配方变更投诉**：新配方导致不适（1条）
+- **售后问题**：不允许退货（1条）
 
-```javascript
-function analyzeSentiment(title, content) {
-  const text = (title + ' ' + content).toLowerCase();
-  
-  // 负面词库
-  const negativeWords = [
-    '死机', '闪退', '卡顿', '黑屏', '重启不了', 'bug',
-    '卸载', '退货', '后悔', '被骗', '垃圾', '坑',
-    '避雷', '避坑', '差评', '不建议', '千万别买',
-    '吃相难看', '乱七八糟', '不如去', '直接卸载'
-  ];
-  
-  // 正面词库
-  const positiveWords = [
-    '推荐', '好评', '满意', '好用', '值得', '入手',
-    '积极性上来了', '愿意主动思考', '效果好'
-  ];
-  
-  const hasNegative = negativeWords.some(w => text.includes(w));
-  const hasPositive = positiveWords.some(w => text.includes(w));
-  
-  if (hasNegative) return 'negative';
-  if (hasPositive) return 'positive';
-  return 'neutral';
-}
-```
+### 舆情风险等级：🟡 中风险
+
+核心负面集中在「新配方导致头皮痒/头屑增多」和「使用后干涩掉发」，需关注配方变更相关讨论。
 
 ---
 
@@ -207,16 +173,20 @@ function analyzeSentiment(title, content) {
 
 ```json
 {
-  "title": "作业帮T50",
-  "url": "https://www.xiaohongshu.com/explore/xxx",
-  "author": "糯糯熊",
-  "publishTime": "5天前",
-  "content": "啊，天塌了，才买得T50不到2个月就这样子 死机闪退...",
-  "sentiment": "negative",
-  "sentimentReason": "明确抱怨硬件故障（死机、闪退、无法重启），表达强烈不满",
-  "matchedKeywords": ["死机", "闪退", "重启不了"],
-  "likes": "赞",
-  "type": "硬件质量问题"
+  "title": "海飞丝洗发水使用感（避雷篇）",
+  "url": "https://www.xiaohongshu.com/explore/6a475f420000000007011600",
+  "author": "juhoon5天前",
+  "publishTime": "juhoon5天前",
+  "desc": "本人中性发质……永久避雷了#海飞丝洗发水",
+  "likes": "1",
+  "sentiment": {
+    "isNegative": true,
+    "matchedKeywords": ["掉发", "痒", "头皮", "避雷", "难用"],
+    "score": 5,
+    "isOfficial": false,
+    "isGuide": false
+  },
+  "searchedAt": "2026/7/9 01:53:02"
 }
 ```
 
@@ -224,16 +194,16 @@ function analyzeSentiment(title, content) {
 
 ```json
 {
-  "date": "2026-03-12",
-  "query": "作业帮学习机 避雷",
-  "timeRange": "一周内",
-  "totalNotes": 15,
-  "negative": 4,
-  "positive": 3,
-  "neutral": 8,
+  "date": "2026-07-08",
+  "brand": "海飞丝洗发露",
+  "generatedAt": "2026/7/9 01:54:19",
+  "summary": {
+    "total": 21,
+    "negative": 6,
+    "keywords": ["海飞丝洗发露", "海飞丝洗发露 避雷", "海飞丝洗发露 踩坑"]
+  },
   "negativeItems": [...],
-  "positiveItems": [...],
-  "neutralItems": [...]
+  "allItems": [...]
 }
 ```
 
@@ -242,71 +212,43 @@ function analyzeSentiment(title, content) {
 ## 飞书推送格式
 
 ```
-📊 作业帮学习机 - 小红书最近一周舆情报告
-📅 查询时间：2026-03-12
-🔍 时间范围：最近一周（已筛选"一周内"）
+📊 **小红书舆情日报 - 海飞丝洗发露**
 
-📈 数据概况
-- 抓取笔记：15 条
-- 确认负面：4 条 (26.7%)
-- 确认正面：3 条 (20.0%)
-- 中性咨询：8 条 (53.3%)
+📅 2026-07-08
 
-🚨 负面内容 TOP 4
+**📈 数据概览**
+- 抓取笔记: 21 条
+- 疑似负面: 6 条
+- 负面占比: 28.6%
 
-1. 作业帮T50 🔴
-   👤 糯糯熊 | 5天前
-   内容："才买得T50不到2个月就这样子 死机闪退 还重起不了"
-   判定：硬件质量问题
-   🔗 https://www.xiaohongshu.com/explore/xxx
+**🚨 负面内容 TOP 6**
 
-2. 怎么办啊 🔴
-   👤 太阳当空赵 | 4天前
-   内容："有bug 教材不一样 搞得乱七八糟"
-   判定：软件bug
-   🔗 https://www.xiaohongshu.com/explore/xxx
+1. **海飞丝洗发水使用感（避雷篇）**
+   👤 juhoon5天前 | ❤️ 1赞
+   🔗 https://www.xiaohongshu.com/explore/6a475f420000000007011600
 
-3. 作业帮学习机扫描问题 🔴
-   👤 Momo | 9小时前
-   内容："扫不出来题"
-   判定：功能故障
-   🔗 https://www.xiaohongshu.com/explore/xxx
+2. **海飞丝永远避雷**
+   👤 刘大妮儿~昨天 22:02 | ❤️ 赞
+   🔗 https://www.xiaohongshu.com/explore/6a4e587d0000000021014a4a
 
-4. 作业帮吃相咋这么难看 🔴
-   👤 梦梦 | 3天前
-   内容："看个解析还要开vip 直接卸载了还不如去问豆包"
-   判定：收费模式问题
-   🔗 https://www.xiaohongshu.com/explore/xxx
+3. **避雷这款海飞丝，还不给我退货**
+   👤 可乐鸡翅4天前 | ❤️ 1赞
+   🔗 https://www.xiaohongshu.com/explore/6a48f8d20000000011019d70
 
-✅ 正面内容
-- 过来人的建议...（答疑笔推荐）
-- 这个尺子也太逼真了吧（T50晒单）
-- 今天作业帮和小猿一起的速度就是这么快
-
-📌 主要问题分类
-- 硬件质量：1条（T50死机闪退）
-- 软件bug：1条（教材不匹配）
-- 功能故障：1条（扫描问题）
-- 收费模式：1条（解析变VIP）
-
-🎯 舆情风险等级：🟡 中低风险
+---
+🤖 自动推送 | 抓取时间: 2026/7/9 01:54:19
 ```
 
 ---
 
 ## 定时任务配置
 
-### HEARTBEAT.md
-
-```bash
-# 每晚 20:00 自动执行舆情监控
-cd /Users/zyb/.openclaw/workspace/tasks/xhs-monitor && node crawler-full.js
-```
-
 ### Cron 任务
 
 ```bash
-0 20 * * * cd /path/to/workspace/tasks/xhs-monitor && node crawler-full.js
+# 每晚 20:00 自动执行
+0 20 * * * cd /path/to/xhs-monitor-v3/skills/xhs-monitor && node scripts/controller.js crawl-firefox
+0 20 * * * cd /path/to/xhs-monitor-v3/skills/xhs-monitor && node scripts/controller.js daily
 ```
 
 ---
@@ -314,19 +256,27 @@ cd /Users/zyb/.openclaw/workspace/tasks/xhs-monitor && node crawler-full.js
 ## 故障排查
 
 ### 抓取不到数据
-- ❓ 检查是否已登录小红书
-- ❓ 确认"一周内"筛选是否生效（看页面右上角是否显示"已筛选"）
+- ❓ 检查是否已登录小红书（`memory/xhs-auth.json` 是否存在）
+- ❓ 确认"一周内"筛选是否生效（筛选 → 一周内 → 收起）
 - ❓ 检查关键词是否正确
 
+### 筛选「一周内」不生效
+- ❓ 必须点「收起」才会应用筛选，不能只选「一周内」
+- ❓ 用 `dispatchEvent` 打开筛选面板，用鼠标坐标点击选项
+
+### 详情弹层读不到正文
+- ❓ 不能直接 `goto` 笔记 URL，会触发风控
+- ❓ 需在搜索结果页点击卡片打开弹层
+- ❓ 每条详情前先 Esc 关闭上一个弹层
+
 ### 情感判断不准确
-- ❓ 是否每条笔记都打开了详情页？
-- ❓ 是否读取了完整内容而不只是标题？
-- ❓ 负面词库是否覆盖到位？
+- ❓ 是否打开了详情页读取正文？
+- ❓ 标题含「实测」「指南」的内容可能不是负面
+- ❓ 仅命中「头皮」「差」等弱词需人工复核
 
 ### 推送失败
-- ❓ 检查 feishuUser ID 是否正确
-- ❓ 确认 OpenClaw 飞书插件已配置
-- ❓ 检查报告文件是否生成
+- ❓ 检查 `config.js` 中 feishuUser ID 是否正确
+- ❓ 检查报告文件是否生成在 `skills/xhs-monitor/memory/xhs-monitor/`
 
 ---
 
@@ -334,59 +284,52 @@ cd /Users/zyb/.openclaw/workspace/tasks/xhs-monitor && node crawler-full.js
 
 ### 1. 增加更多关键词
 
-编辑 `config.yaml` 添加监控关键词：
-```yaml
-keywords:
-  - "作业帮学习机"
-  - "作业帮学习机 避雷"
-  - "作业帮学习机 差评"
-  - "作业帮T50"
-  - "作业帮P60"
+```javascript
+keywords: [
+  "海飞丝洗发露",
+  "海飞丝洗发露 避雷",
+  "海飞丝洗发露 踩坑",
+  "海飞丝 头屑",
+  "海飞丝 新配方"
+]
 ```
 
-### 2. 自定义负面词库
+### 2. 自定义负面词库（洗护品类）
 
-```yaml
-negativeKeywords:
-  # 硬件问题
-  - "死机"
-  - "闪退"
-  - "黑屏"
-  - "重启不了"
-  # 软件问题
-  - "bug"
-  - "卡顿"
-  - "闪退"
-  # 服务问题
-  - "售后"
-  - "退货"
-  - "客服不理"
-  # 情感负面
-  - "避雷"
-  - "避坑"
-  - "后悔"
-  - "被骗"
+```javascript
+negativeKeywords: [
+  // 产品问题
+  "头屑", "掉发", "脱发", "过敏", "假滑", "干燥", "油腻", "痒", "头皮",
+  "假货", "变质", "异味", "刺激", "伤发", "干涩",
+  // 服务问题
+  "售后", "退货", "退款", "不让退",
+  // 情感负面
+  "避雷", "避坑", "差评", "后悔", "难用", "不好用", "别买"
+]
 ```
 
 ### 3. 多品牌监控
 
-创建多个配置文件：
+复制 `scripts/config.js` 为多个配置文件，运行时指定：
+
 ```
-config-zuoyebang.yaml
-config-xueersi.yaml
-config-yuanfudao.yaml
+config-haifeisi.js
+config-qingyang.js
+config-pantene.js
 ```
 
 ---
 
 ## 参考资料
 
-- 历史案例分析：`memory/xhs-monitor-lessons.md`
-- 原始抓取脚本：`tasks/xhs-monitor/crawler-firefox.js`
-- 数据存储目录：`memory/xhs-monitor/`
+- 最新报告：`skills/xhs-monitor/memory/xhs-monitor/xhs_report_2026-07-08.json`
+- 推送预览：`skills/xhs-monitor/memory/xhs-monitor/xhs_push_2026-07-08.txt`
+- 抓取脚本：`scripts/crawler-firefox.js`
+- 登录脚本：`scripts/login-firefox.js`
+- 配置文件：`scripts/config.js`
 
 ---
 
-**版本**：v2.0  
-**更新日期**：2026-03-12  
-**更新内容**：修复情感判断逻辑，新增"必须读取详情页"的关键步骤
+**版本**：v3.0  
+**更新日期**：2026-07-09  
+**更新内容**：切换监控品牌为海飞丝洗发露，补充 2026-07-08 真实抓取数据与案例

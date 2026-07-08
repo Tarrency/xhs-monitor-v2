@@ -6,6 +6,7 @@
 const { firefox } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const CONFIG = require('./config');
 
 const AUTH_FILE = path.join(__dirname, '../memory/xhs-auth.json');
 
@@ -21,10 +22,10 @@ async function diagnose() {
   const page = await context.newPage();
   
   // 访问搜索结果页
-  const keyword = encodeURIComponent('作业帮学习机 避雷');
+  const keyword = encodeURIComponent(CONFIG.keywords[0]);
   await page.goto(`https://www.xiaohongshu.com/search_result?keyword=${keyword}`, { 
-    waitUntil: 'networkidle',
-    timeout: 30000 
+    waitUntil: 'domcontentloaded',
+    timeout: 60000 
   });
   
   await page.waitForTimeout(3000);

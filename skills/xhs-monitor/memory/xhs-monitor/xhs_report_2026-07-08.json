@@ -1,0 +1,490 @@
+{
+  "date": "2026-07-08",
+  "brand": "海飞丝洗发露",
+  "generatedAt": "2026/7/9 01:54:19",
+  "summary": {
+    "total": 21,
+    "negative": 6,
+    "keywords": [
+      "海飞丝洗发露",
+      "海飞丝洗发露 避雷",
+      "海飞丝洗发露 踩坑"
+    ]
+  },
+  "negativeItems": [
+    {
+      "title": "海飞丝洗发水使用感（避雷篇）",
+      "url": "https://www.xiaohongshu.com/explore/6a475f420000000007011600",
+      "author": "juhoon5天前",
+      "likes": "1",
+      "publishTime": "juhoon5天前",
+      "desc": "本人中性发质，发尾偏干，有点微自来卷，还有点头皮屑 ，买回来用的第一次就发现洗完很干涩，还且还伴随着掉发，但是我还是硬着头皮用了，于是头皮屑越来越多，控油能力一般般，两天过后就开始痒，每次吹头发干涩到拨不动头发（在用了大量护发素的情况下）每次吹头发都是一种折磨，真的很难用！甚是找不出一个优点，与自己宣传的护发背道而驰，真的很干！那么多款洗发水只有这一款能让我感到非常明显的干涩！永久避雷了#海飞丝洗发水",
+      "sentiment": {
+        "isNegative": true,
+        "matchedKeywords": [
+          "掉发",
+          "痒",
+          "头皮",
+          "避雷",
+          "难用"
+        ],
+        "score": 5,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:02"
+    },
+    {
+      "title": "海飞丝永远避雷",
+      "url": "https://www.xiaohongshu.com/explore/6a4e587d0000000021014a4a",
+      "author": "刘大妮儿~昨天 22:02",
+      "likes": "赞",
+      "publishTime": "刘大妮儿~昨天 22:02",
+      "desc": "咱就是说，用完海飞丝头发又痒又起头皮屑，洗完的头发摸着特别黏咋回事，不是我自己这样，我们家人换完这个洗发水都这样，无语死了，特别痒，永远不会买了#海飞丝",
+      "sentiment": {
+        "isNegative": true,
+        "matchedKeywords": [
+          "痒",
+          "头皮",
+          "避雷"
+        ],
+        "score": 3,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:02"
+    },
+    {
+      "title": "避雷这款海飞丝，还不给我退货",
+      "url": "https://www.xiaohongshu.com/explore/6a48f8d20000000011019d70",
+      "author": "可乐鸡翅4天前",
+      "likes": "1",
+      "publishTime": "可乐鸡翅4天前",
+      "desc": "更新了配方之后，这款就超级痒，之前买的都很好还不让退货，全新的一瓶也不让退#洗发露 #洗护 #去屑洗发水 #海飞丝",
+      "sentiment": {
+        "isNegative": true,
+        "matchedKeywords": [
+          "痒",
+          "退货",
+          "避雷"
+        ],
+        "score": 3,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:02"
+    },
+    {
+      "title": "洗发水｜薄荷洗发水实测，差距还挺明显",
+      "url": "https://www.xiaohongshu.com/explore/6a4bc129000000000702fe06",
+      "author": "鲤鱼RIKKI1天前",
+      "likes": "2",
+      "publishTime": "鲤鱼RIKKI1天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": true,
+        "matchedKeywords": [
+          "差"
+        ],
+        "score": 1,
+        "isOfficial": false,
+        "isGuide": true
+      },
+      "searchedAt": "2026/7/9 01:53:02"
+    },
+    {
+      "title": "细软塌油头答应我，别买它们好吗",
+      "url": "https://www.xiaohongshu.com/explore/6a474221000000001102fb3b",
+      "author": "小幸运🐏5天前",
+      "likes": "赞",
+      "publishTime": "小幸运🐏5天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": true,
+        "matchedKeywords": [
+          "别买"
+        ],
+        "score": 1,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:40"
+    },
+    {
+      "title": "活人感秘诀：头皮别糊厚重油脂☁️",
+      "url": "https://www.xiaohongshu.com/explore/6a4dc8eb0000000022009b2c",
+      "author": "盖世英雄昨天 11:50",
+      "likes": "赞",
+      "publishTime": "盖世英雄昨天 11:50",
+      "desc": "",
+      "sentiment": {
+        "isNegative": true,
+        "matchedKeywords": [
+          "头皮"
+        ],
+        "score": 1,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:54:17"
+    }
+  ],
+  "allItems": [
+    {
+      "title": "海飞丝永远避雷",
+      "url": "https://www.xiaohongshu.com/explore/6a4e587d0000000021014a4a",
+      "author": "刘大妮儿~昨天 22:02",
+      "likes": "赞",
+      "publishTime": "刘大妮儿~昨天 22:02",
+      "desc": "咱就是说，用完海飞丝头发又痒又起头皮屑，洗完的头发摸着特别黏咋回事，不是我自己这样，我们家人换完这个洗发水都这样，无语死了，特别痒，永远不会买了#海飞丝",
+      "sentiment": {
+        "isNegative": true,
+        "matchedKeywords": [
+          "痒",
+          "头皮",
+          "避雷"
+        ],
+        "score": 3,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:02"
+    },
+    {
+      "title": "海飞丝重磅新品",
+      "url": "https://www.xiaohongshu.com/explore/6a48f6ab0000000007027a05",
+      "author": "拾光寻颜社4天前",
+      "likes": "21",
+      "publishTime": "拾光寻颜社4天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": false,
+        "matchedKeywords": [],
+        "score": 0,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:02"
+    },
+    {
+      "title": "海飞丝洗发水使用感（避雷篇）",
+      "url": "https://www.xiaohongshu.com/explore/6a475f420000000007011600",
+      "author": "juhoon5天前",
+      "likes": "1",
+      "publishTime": "juhoon5天前",
+      "desc": "本人中性发质，发尾偏干，有点微自来卷，还有点头皮屑 ，买回来用的第一次就发现洗完很干涩，还且还伴随着掉发，但是我还是硬着头皮用了，于是头皮屑越来越多，控油能力一般般，两天过后就开始痒，每次吹头发干涩到拨不动头发（在用了大量护发素的情况下）每次吹头发都是一种折磨，真的很难用！甚是找不出一个优点，与自己宣传的护发背道而驰，真的很干！那么多款洗发水只有这一款能让我感到非常明显的干涩！永久避雷了#海飞丝洗发水",
+      "sentiment": {
+        "isNegative": true,
+        "matchedKeywords": [
+          "掉发",
+          "痒",
+          "头皮",
+          "避雷",
+          "难用"
+        ],
+        "score": 5,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:02"
+    },
+    {
+      "title": "今天才发现海飞丝的英文名字这么逆天…",
+      "url": "https://www.xiaohongshu.com/explore/6a4bd5110000000015026bc1",
+      "author": "Adam看世界🌍2天前",
+      "likes": "1",
+      "publishTime": "Adam看世界🌍2天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": false,
+        "matchedKeywords": [],
+        "score": 0,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:02"
+    },
+    {
+      "title": "洗发水｜薄荷洗发水实测，差距还挺明显",
+      "url": "https://www.xiaohongshu.com/explore/6a4bc129000000000702fe06",
+      "author": "鲤鱼RIKKI1天前",
+      "likes": "2",
+      "publishTime": "鲤鱼RIKKI1天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": true,
+        "matchedKeywords": [
+          "差"
+        ],
+        "score": 1,
+        "isOfficial": false,
+        "isGuide": true
+      },
+      "searchedAt": "2026/7/9 01:53:02"
+    },
+    {
+      "title": "海飞丝青苹果这个夏天好用。",
+      "url": "https://www.xiaohongshu.com/explore/6a4c5ebe000000000f02b750",
+      "author": "安康昨天 15:43",
+      "likes": "赞",
+      "publishTime": "安康昨天 15:43",
+      "desc": "",
+      "sentiment": {
+        "isNegative": false,
+        "matchedKeywords": [],
+        "score": 0,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:02"
+    },
+    {
+      "title": "今日空瓶+1",
+      "url": "https://www.xiaohongshu.com/explore/6a45d05200000000110172f8",
+      "author": "纶镁style6天前",
+      "likes": "赞",
+      "publishTime": "纶镁style6天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": false,
+        "matchedKeywords": [],
+        "score": 0,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:02"
+    },
+    {
+      "title": "在🇩🇪，海飞丝得是要防盗的硬通货？",
+      "url": "https://www.xiaohongshu.com/explore/6a492ab8000000000803d4ce",
+      "author": "8-0的飞行员4天前",
+      "likes": "6",
+      "publishTime": "8-0的飞行员4天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": false,
+        "matchedKeywords": [],
+        "score": 0,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:02"
+    },
+    {
+      "title": "避雷这款海飞丝，还不给我退货",
+      "url": "https://www.xiaohongshu.com/explore/6a48f8d20000000011019d70",
+      "author": "可乐鸡翅4天前",
+      "likes": "1",
+      "publishTime": "可乐鸡翅4天前",
+      "desc": "更新了配方之后，这款就超级痒，之前买的都很好还不让退货，全新的一瓶也不让退#洗发露 #洗护 #去屑洗发水 #海飞丝",
+      "sentiment": {
+        "isNegative": true,
+        "matchedKeywords": [
+          "痒",
+          "退货",
+          "避雷"
+        ],
+        "score": 3,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:02"
+    },
+    {
+      "title": "苹果味洗发水",
+      "url": "https://www.xiaohongshu.com/explore/6a4884760000000021019a31",
+      "author": "momo4天前",
+      "likes": "1",
+      "publishTime": "momo4天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": false,
+        "matchedKeywords": [],
+        "score": 0,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:02"
+    },
+    {
+      "title": "清爽控油型去屑洗发水",
+      "url": "https://www.xiaohongshu.com/explore/6a460d28000000000f031c70",
+      "author": "月半啦6天前",
+      "likes": "赞",
+      "publishTime": "月半啦6天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": false,
+        "matchedKeywords": [],
+        "score": 0,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:02"
+    },
+    {
+      "title": "别在网上买海飞丝，清扬等洗发水",
+      "url": "https://www.xiaohongshu.com/explore/6a4a198f00000000210198b9",
+      "author": "碳酸氢钠3天前",
+      "likes": "1",
+      "publishTime": "碳酸氢钠3天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": false,
+        "matchedKeywords": [],
+        "score": 0,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:40"
+    },
+    {
+      "title": "细软塌油头答应我，别买它们好吗",
+      "url": "https://www.xiaohongshu.com/explore/6a474221000000001102fb3b",
+      "author": "小幸运🐏5天前",
+      "likes": "赞",
+      "publishTime": "小幸运🐏5天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": true,
+        "matchedKeywords": [
+          "别买"
+        ],
+        "score": 1,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:40"
+    },
+    {
+      "title": "平价香氛洗发水｜松木橙花蓬松高颅顶",
+      "url": "https://www.xiaohongshu.com/explore/6a4734140000000011013c84",
+      "author": "小布丁com5天前",
+      "likes": "赞",
+      "publishTime": "小布丁com5天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": false,
+        "matchedKeywords": [],
+        "score": 0,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:40"
+    },
+    {
+      "title": "我勒个豆！这瓶居然能控油！",
+      "url": "https://www.xiaohongshu.com/explore/6a4b647d000000001503dd5e",
+      "author": "-蛋挞公主tt-2天前",
+      "likes": "3",
+      "publishTime": "-蛋挞公主tt-2天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": false,
+        "matchedKeywords": [],
+        "score": 0,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:40"
+    },
+    {
+      "title": "这些宿舍洗漱台好物，谁用谁爱！",
+      "url": "https://www.xiaohongshu.com/explore/6a46518500000000200384e9",
+      "author": "学到天荒地老6天前",
+      "likes": "赞",
+      "publishTime": "学到天荒地老6天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": false,
+        "matchedKeywords": [],
+        "score": 0,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:40"
+    },
+    {
+      "title": "无意间挖到的宝藏洗发水",
+      "url": "https://www.xiaohongshu.com/explore/6a45f658000000001503c3f1",
+      "author": "小红薯65A6A0576天前",
+      "likes": "赞",
+      "publishTime": "小红薯65A6A0576天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": false,
+        "matchedKeywords": [],
+        "score": 0,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:40"
+    },
+    {
+      "title": "去屑还得靠TA",
+      "url": "https://www.xiaohongshu.com/explore/6a4a55b10000000007029461",
+      "author": "泛舟人生3天前",
+      "likes": "赞",
+      "publishTime": "泛舟人生3天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": false,
+        "matchedKeywords": [],
+        "score": 0,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:53:40"
+    },
+    {
+      "title": "活人感秘诀：头皮别糊厚重油脂☁️",
+      "url": "https://www.xiaohongshu.com/explore/6a4dc8eb0000000022009b2c",
+      "author": "盖世英雄昨天 11:50",
+      "likes": "赞",
+      "publishTime": "盖世英雄昨天 11:50",
+      "desc": "",
+      "sentiment": {
+        "isNegative": true,
+        "matchedKeywords": [
+          "头皮"
+        ],
+        "score": 1,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:54:17"
+    },
+    {
+      "title": "购物分享 （125/1000）",
+      "url": "https://www.xiaohongshu.com/explore/6a49d5e60000000016024519",
+      "author": "momo3天前",
+      "likes": "6",
+      "publishTime": "momo3天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": false,
+        "matchedKeywords": [],
+        "score": 0,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:54:17"
+    },
+    {
+      "title": "空瓶记",
+      "url": "https://www.xiaohongshu.com/explore/6a47500e000000000e021800",
+      "author": "漫漫5天前",
+      "likes": "1",
+      "publishTime": "漫漫5天前",
+      "desc": "",
+      "sentiment": {
+        "isNegative": false,
+        "matchedKeywords": [],
+        "score": 0,
+        "isOfficial": false,
+        "isGuide": false
+      },
+      "searchedAt": "2026/7/9 01:54:17"
+    }
+  ]
+}

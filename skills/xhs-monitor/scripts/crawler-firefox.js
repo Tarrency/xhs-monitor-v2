@@ -15,11 +15,19 @@ const path = require('path');
 const CONFIG = require('./config');
 
 const AUTH_FILE = path.join(__dirname, '../memory/xhs-auth.json');
-const DATA_DIR = path.join(__dirname, '../../memory/xhs-monitor');
+const DATA_DIR = CONFIG.dataDir;
 
 // 确保数据目录存在
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+
+// 小红书页面持续有网络请求，networkidle 容易超时
+const NAV_OPTS = { waitUntil: 'domcontentloaded', timeout: 60000 };
+
+async function gotoPage(page, url, opts = {}) {
+  await page.goto(url, { ...NAV_OPTS, ...opts });
+  await page.waitForTimeout(3000);
 }
 
 /**
@@ -38,21 +46,17 @@ function analyzeSentiment(title, content = '', author = '') {
   }
   
   // 排除规则
-  const isOfficial = author.includes('作业帮') && (author.includes('店') || author.includes('官方') || author.includes('旗舰'));
-  const isGuide = title.includes('指南') || title.includes('攻略') || title.includes('实测') || title.includes('怎么选');
+  const isOfficial = CONFIG.officialAccountKeywords.some(kw => author.includes(kw))
+    && CONFIG.officialAccountSuffixes.some(s => author.includes(s));
+  const isGuide = CONFIG.guideTitleKeywords.some(kw => title.includes(kw));
   
   // 判定逻辑：
   // 1. 官方账号的推广内容（带"避坑""避雷"等标题党词汇）不算负面
   // 2. 选购指南类内容不算负面
   // 3. 有强烈负面情感词算负面
-  // 4. 有产品质量问题词（死机、闪退等）算负面
-  const hasStrongNegative = matched.some(kw => 
-    ['后悔', '垃圾', '差', '失望', '气死', '被骗', '千万别买', '不建议', '天塌了', '翻车'].includes(kw)
-  );
-  
-  const hasProductIssue = matched.some(kw =>
-    ['死机', '闪退', '卡顿', '黑屏', '开不了机', '重启'].includes(kw)
-  );
+  // 4. 有产品质量问题词算负面
+  const hasStrongNegative = matched.some(kw => CONFIG.strongNegativeKeywords.includes(kw));
+  const hasProductIssue = matched.some(kw => CONFIG.productIssueKeywords.includes(kw));
   
   // 真正的负面判定
   let isNegative = false;
@@ -86,129 +90,321 @@ function buildSearchUrl(keyword) {
   return `https://www.xiaohongshu.com/search_result?keyword=${encoded}&source=web_explore_feed&sort=general&filters=${filters}`;
 }
 
+/** 筛选下拉面板是否展开（大面板，含「重置」「收起」） */
+async function isFilterDropdownOpen(page) {
+  return page.evaluate(() => {
+    return [...document.querySelectorAll('div')].some(d => {
+      const t = d.textContent || '';
+      const r = d.getBoundingClientRect();
+      return t.includes('排序依据') && t.includes('重置') && t.includes('收起')
+        && r.width > 200 && r.height > 280;
+    });
+  });
+}
+
+/** 打开筛选面板（dispatchEvent 在小红书上最可靠） */
+async function openFilterPanel(page) {
+  if (await isFilterDropdownOpen(page)) return true;
+
+  const opened = await page.evaluate(() => {
+    const filterBtn = document.querySelector('div.filter');
+    if (filterBtn) {
+      filterBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+      return 'dispatchEvent';
+    }
+    const btn = [...document.querySelectorAll('span, div, button')].find(el =>
+      el.textContent?.trim() === '筛选' && el.getBoundingClientRect().width > 0
+    );
+    if (btn) { btn.click(); return 'click'; }
+    return false;
+  });
+
+  if (opened) {
+    console.log(`  🔘 已点击筛选按钮 (${opened})`);
+    await page.waitForTimeout(2000);
+    if (await isFilterDropdownOpen(page)) return true;
+  }
+
+  await page.locator('div.filter').first().click({ force: true, timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(2000);
+  return isFilterDropdownOpen(page);
+}
+
+/** 在筛选面板内用真实鼠标坐标点击文字按钮 */
+async function clickFilterOption(page, text, leafOnly = true) {
+  const rect = await page.evaluate(({ label, leafOnly }) => {
+    const panels = [...document.querySelectorAll('div')].filter(d => {
+      const t = d.textContent || '';
+      const r = d.getBoundingClientRect();
+      return t.includes('排序依据') && t.includes('发布时间') && t.includes('重置')
+        && r.width > 200 && r.height > 250;
+    });
+    const panel = panels.sort((a, b) =>
+      a.getBoundingClientRect().width * a.getBoundingClientRect().height
+      - b.getBoundingClientRect().width * b.getBoundingClientRect().height
+    )[0];
+    if (!panel) return null;
+
+    const candidates = [...panel.querySelectorAll('span, div, button')].filter(el => {
+      if (el.textContent?.trim() !== label) return false;
+      if (leafOnly && el.querySelector('span, div, button')) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 20 && r.height > 12 && r.top > 0 && r.left > 0;
+    });
+
+    const el = label === '收起'
+      ? candidates.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0]
+      : candidates.sort((a, b) => a.getBoundingClientRect().width - b.getBoundingClientRect().width)[0];
+    if (!el) return null;
+
+    const r = el.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  }, { label: text, leafOnly });
+
+  if (!rect) return false;
+  await page.mouse.click(rect.x, rect.y);
+  return true;
+}
+
 /**
- * 点击筛选一周内（备用方案）
- * 如果 URL 参数不生效，尝试点击 UI
+ * 点击筛选 → 选「一周内」→ 点「收起」→ 等待结果刷新
  */
 async function applyWeekFilter(page) {
   try {
     await page.waitForTimeout(2000);
-    
-    // 检查是否已经显示"一周内"（通过检查 URL 或页面元素）
-    const currentUrl = page.url();
-    const hasWeekFilter = currentUrl.includes('publish_time') || await page.evaluate(() => {
-      // 检查页面上是否有"一周内"的选中状态
-      const elements = document.querySelectorAll('*');
-      for (const el of elements) {
-        if (el.textContent === '一周内' && el.className.includes('active')) {
-          return true;
-        }
-      }
+    console.log('  🔘 打开筛选面板...');
+
+    let panelOpen = await openFilterPanel(page);
+    if (!panelOpen) {
+      console.log('  ⚠️ 筛选面板未打开，重试...');
+      panelOpen = await openFilterPanel(page);
+    }
+    if (!panelOpen) {
+      console.log('  ⚠️ 筛选面板打开失败');
       return false;
-    });
-    
-    if (hasWeekFilter) {
-      console.log('  ✅ URL 筛选已生效：一周内');
-      return;
     }
-    
-    // URL 筛选未生效，尝试点击筛选按钮
-    console.log('  🔘 尝试点击筛选按钮...');
-    
-    // 使用正确的 class 选择器
-    try {
-      // 在浏览器环境中点击筛选按钮（更可靠的方式）
-      const filterOpened = await page.evaluate(() => {
-        // 找到筛选按钮（class="filter" 的 div）
-        const filterBtn = document.querySelector('div.filter');
-        if (filterBtn) {
-          // 模拟点击事件
-          const clickEvent = new MouseEvent('click', {
-            bubbles: true,
-            cancelable: true,
-            view: window
-          });
-          filterBtn.dispatchEvent(clickEvent);
-          return true;
-        }
-        return false;
-      });
-      
-      if (filterOpened) {
-        console.log('  🔘 已点击筛选按钮 (dispatchEvent)');
-        await page.waitForTimeout(3000);
-        
-        // 截图保存用于调试
-        const screenshotPath = `./memory/debug-filter-${Date.now()}.png`;
-        await page.screenshot({ path: screenshotPath });
-        console.log(`  📸 已截图: ${screenshotPath}`);
-        
-        // 使用 evaluate 在浏览器环境中查找并点击"一周内"
-        const clicked = await page.evaluate(() => {
-          // 策略1: 找到筛选面板，查找其中的"一周内"选项
-          const possiblePanels = [
-            ...document.querySelectorAll('div[class*="panel"]'),
-            ...document.querySelectorAll('div[class*="dropdown"]'),
-            ...document.querySelectorAll('div[class*="menu"]'),
-            ...document.querySelectorAll('div[class*="popup"]'),
-            ...document.querySelectorAll('div[style*="position: absolute"]'),
-            ...document.querySelectorAll('div[style*="position: fixed"]'),
-          ];
-          
-          for (const panel of possiblePanels) {
-            const text = panel.textContent || '';
-            if (text.includes('一周内') || text.includes('一天内') || text.includes('一月内')) {
-              const options = panel.querySelectorAll('div, span, button, a');
-              for (const option of options) {
-                if (option.textContent.trim() === '一周内') {
-                  option.click();
-                  return 'panel';
-                }
-              }
-            }
-          }
-          
-          // 策略2: 在整个文档中查找包含"一周内"文本的元素
-          const allElements = document.querySelectorAll('*');
-          for (const el of allElements) {
-            if (el.children.length === 0 && el.textContent.trim() === '一周内') {
-              el.parentElement.click();
-              return 'text';
-            }
-          }
-          
-          // 策略3: 使用 XPath 查找
-          const xpathResult = document.evaluate(
-            "//*[text()='一周内']",
-            document,
-            null,
-            XPathResult.FIRST_ORDERED_NODE_TYPE,
-            null
-          );
-          const xpathElement = xpathResult.singleNodeValue;
-          if (xpathElement) {
-            xpathElement.click();
-            return 'xpath';
-          }
-          
-          return false;
-        });
-        
-        if (clicked) {
-          await page.waitForTimeout(3000);
-          console.log(`  ✅ 已筛选：一周内 (${clicked})`);
-        } else {
-          console.log('  ⚠️ 未找到"一周内"选项');
-        }
-        return;
-      }
-    } catch (e) {
-      console.log('  ⚠️ 点击筛选按钮失败:', e.message);
+
+    const weekClicked = await clickFilterOption(page, '一周内');
+    if (!weekClicked) {
+      console.log('  ⚠️ 未找到「一周内」选项');
+      return false;
     }
-    
-    console.log('  ⚠️ 筛选按钮点击失败');
+    console.log('  🔘 已点击「一周内」');
+    await page.waitForTimeout(800);
+
+    const collapseClicked = await clickFilterOption(page, '收起', false);
+    if (!collapseClicked) {
+      console.log('  ⚠️ 未找到「收起」按钮');
+      return false;
+    }
+    console.log('  🔘 已点击「收起」');
+
+    await page.waitForTimeout(4000);
+
+    if (await isFilterDropdownOpen(page)) {
+      console.log('  ⚠️ 筛选面板未收起，可能未生效');
+      return false;
+    }
+
+    console.log('  ✅ 已筛选：一周内');
+    return true;
   } catch (e) {
-    console.log('  ⚠️ 筛选失败:', e.message);
+    console.log('  ⚠️ 筛选失败:', e.message.split('\n')[0]);
+    return false;
+  }
+}
+
+function extractNoteId(url) {
+  const match = url.match(/(?:explore|discovery\/item)\/([a-f0-9]+)/i);
+  return match ? match[1] : null;
+}
+
+async function isPageUnavailable(page) {
+  return page.evaluate(() => {
+    const text = document.body.innerText.toLowerCase();
+    return text.includes('page is unavailable')
+      || text.includes('页面不存在')
+      || text.includes('笔记不存在')
+      || text.includes('暂时无法查看')
+      || text.includes('当前笔记无法展示');
+  });
+}
+
+async function extractDetailContent(page) {
+  return page.evaluate(() => {
+    const isBad = (text) =>
+      !text || text.length < 15
+      || text.includes('首页') || text.includes('发布通知') || text.includes('我我');
+
+    const containers = [
+      ...document.querySelectorAll('#noteContainer, [class*="note-detail"], [class*="note-scroller"], [class*="note-content"]'),
+      ...[...document.querySelectorAll('div, section, aside')].filter(el => {
+        const r = el.getBoundingClientRect();
+        const s = getComputedStyle(el);
+        return r.width > 300 && r.height > 250
+          && (s.position === 'fixed' || s.position === 'absolute' || parseInt(s.zIndex) > 50);
+      }),
+    ];
+
+    for (const container of containers) {
+      for (const sel of ['#detail-desc', '[id*="detail-desc"]', '[class*="note-text"]', '[class*="desc"]', 'span', 'p']) {
+        for (const el of container.querySelectorAll(sel)) {
+          const text = el.textContent?.trim() || '';
+          if (!isBad(text)) return text.substring(0, 500);
+        }
+      }
+    }
+    return '';
+  });
+}
+
+async function closeNoteDetail(page, searchUrl) {
+  await ensureDetailClosed(page, searchUrl);
+}
+
+async function isDetailOpen(page, noteId = '') {
+  return page.evaluate((id) => {
+    if (id && location.href.includes(id)) return true;
+
+    // 右侧详情抽屉 / 固定弹层
+    for (const el of document.querySelectorAll('div, section, aside')) {
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      if (r.width > 300 && r.height > 300
+        && (s.position === 'fixed' || s.position === 'absolute' || parseInt(s.zIndex) > 50)
+        && el.textContent && el.textContent.length > 80) {
+        return true;
+      }
+    }
+
+    // 遮罩层
+    for (const el of document.querySelectorAll('[class*="mask"], [class*="Mask"], [class*="overlay"]')) {
+      const r = el.getBoundingClientRect();
+      if (r.width > window.innerWidth * 0.4 && r.height > window.innerHeight * 0.4) {
+        return true;
+      }
+    }
+
+    for (const el of document.querySelectorAll(
+      '#noteContainer, [class*="note-detail"], [class*="note-scroller"], [class*="note-content"], [class*="engage-bar"]'
+    )) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 150 && r.height > 150) return true;
+    }
+
+    return false;
+  }, noteId);
+}
+
+async function waitForDetailOpen(page, noteId, maxWaitMs = 8000) {
+  const start = Date.now();
+  while (Date.now() - start < maxWaitMs) {
+    if (await isDetailOpen(page, noteId)) return true;
+    await page.waitForTimeout(500);
+  }
+  return false;
+}
+
+async function ensureDetailClosed(page, searchUrl) {
+  if (await isDetailOpen(page)) {
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(800);
+    if (await isDetailOpen(page)) {
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(800);
+    }
+    if (await isDetailOpen(page)) {
+      await gotoPage(page, searchUrl);
+    }
+  }
+}
+
+/**
+ * 在搜索结果列表中点击笔记卡片（用 Playwright 真实鼠标点击，可见）
+ */
+async function clickNoteInList(page, noteId) {
+  const cardLocator = page.locator(`section:has(a[href*="${noteId}"]), [class*="note"]:has(a[href*="${noteId}"])`).first();
+
+  if (await cardLocator.count() > 0) {
+    await cardLocator.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    const box = await cardLocator.boundingBox();
+    if (box) {
+      await page.mouse.click(box.x + box.width / 2, box.y + Math.min(box.height / 3, 120));
+      await page.waitForTimeout(1500);
+      return true;
+    }
+  }
+
+  // fallback: JS 点击
+  const result = await page.evaluate((id) => {
+    const link = document.querySelector(`a[href*="${id}"]`);
+    if (!link) return false;
+    const card = link.closest('section') || link.closest('[class*="note"]') || link.parentElement?.parentElement;
+    if (!card) return false;
+    card.scrollIntoView({ block: 'center' });
+    const img = card.querySelector('img') || card;
+    img.click();
+    return true;
+  }, noteId);
+
+  await page.waitForTimeout(1500);
+  return result;
+}
+
+/**
+ * 从搜索结果页点击笔记打开详情（弹层），避免直接 goto URL 触发风控
+ */
+async function fetchNoteDetail(page, note, searchUrl) {
+  const noteId = extractNoteId(note.url);
+  if (!noteId) return note.desc || '';
+
+  // 先关掉上一个可能还开着的弹层
+  await ensureDetailClosed(page, searchUrl);
+  await page.waitForTimeout(CONFIG.detailFetchDelayMs || 3000);
+
+  try {
+    const hasLink = await page.locator(`a[href*="${noteId}"]`).count() > 0;
+    if (!hasLink) {
+      console.log(`  ⚠️ 列表中未找到链接，跳过详情: ${note.title.slice(0, 20)}`);
+      return note.desc || '';
+    }
+
+    console.log(`  📖 点击查看详情: ${note.title.slice(0, 30)}`);
+    const clicked = await clickNoteInList(page, noteId);
+    if (!clicked) {
+      console.log(`  ⚠️ 无法点击笔记卡片，使用列表摘要`);
+      return note.desc || '';
+    }
+
+    // 弹层有动画，轮询等待最多 8 秒
+    const detailOpen = await waitForDetailOpen(page, noteId, 8000);
+
+    if (await isPageUnavailable(page)) {
+      console.log(`  ⚠️ 笔记不可用（风控/已删除），使用列表摘要`);
+      await closeNoteDetail(page, searchUrl);
+      return note.desc || '';
+    }
+
+    const content = await extractDetailContent(page);
+
+    if (content) {
+      console.log(`  ✅ 已读取详情 (${content.length} 字)`);
+      await closeNoteDetail(page, searchUrl);
+      return content;
+    }
+
+    if (detailOpen) {
+      console.log(`  ⚠️ 弹层已开但未读到正文，使用列表摘要`);
+    } else {
+      console.log(`  ⚠️ 详情弹层未打开，使用列表摘要`);
+    }
+    await closeNoteDetail(page, searchUrl);
+    return note.desc || '';
+  } catch (e) {
+    console.log(`  ⚠️ 详情抓取失败: ${e.message.split('\n')[0]}`);
+    try { await closeNoteDetail(page, searchUrl); } catch (_) {}
+    return note.desc || '';
   }
 }
 
@@ -221,8 +417,10 @@ async function crawlKeyword(page, keyword) {
   const url = buildSearchUrl(keyword);
   
   try {
-    await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForTimeout(3000);
+    await gotoPage(page, url);
+
+    // 关掉可能残留的详情弹层，避免挡住筛选按钮
+    await ensureDetailClosed(page, url);
     
     // 检查是否需要登录
     const loginModal = await page.$('text=登录后查看搜索结果');
@@ -231,8 +429,16 @@ async function crawlKeyword(page, keyword) {
       return [];
     }
     
-    // 点击筛选一周内
-    await applyWeekFilter(page);
+    // 点击筛选一周内，失败则重试一次
+    let filtered = await applyWeekFilter(page);
+    if (!filtered) {
+      console.log('  🔄 筛选重试...');
+      await page.waitForTimeout(2000);
+      filtered = await applyWeekFilter(page);
+    }
+    if (!filtered) {
+      console.log('  ⚠️ 未能应用「一周内」筛选，继续抓取（结果可能含历史内容）');
+    }
     
     // 提取笔记数据
     const notes = await page.evaluate(() => {
@@ -267,36 +473,16 @@ async function crawlKeyword(page, keyword) {
     
     console.log(`  ✓ 找到 ${notes.length} 条笔记`);
     
-    // 对于标题可能包含负面词的笔记，点击进入获取完整内容
-    const potentialNegativeTitles = ['避雷', '避坑', '差评', '死机', '售后', '坑', '后悔', '天塌', '翻车'];
+    // 对于标题可能包含负面词的笔记，点击打开详情弹层获取完整内容
     const notesWithContent = [];
     
     for (const note of notes) {
-      const hasPotentialNegative = potentialNegativeTitles.some(kw => note.title.includes(kw));
+      const hasPotentialNegative = CONFIG.detailFetchTitleKeywords
+        .some(kw => note.title.includes(kw));
       
-      if (hasPotentialNegative && note.url) {
-        try {
-          // 点击笔记获取详情
-          await page.goto(note.url, { waitUntil: 'networkidle', timeout: 15000 });
-          await page.waitForTimeout(2000);
-          
-          // 提取详情页内容
-          const detailContent = await page.evaluate(() => {
-            const contentEl = document.querySelector('.content, [class*="content"], .desc, [class*="desc"], article');
-            return contentEl?.textContent?.trim() || '';
-          });
-          
-          notesWithContent.push({
-            ...note,
-            desc: detailContent
-          });
-          
-          // 返回搜索结果页
-          await page.goBack({ waitUntil: 'networkidle' });
-          await page.waitForTimeout(1500);
-        } catch (e) {
-          notesWithContent.push(note);
-        }
+      if (CONFIG.fetchNoteDetail && hasPotentialNegative && note.url) {
+        const detailContent = await fetchNoteDetail(page, note, url);
+        notesWithContent.push({ ...note, desc: detailContent });
       } else {
         notesWithContent.push(note);
       }
@@ -352,8 +538,7 @@ async function crawl() {
     
     // 先访问小红书首页确认登录状态
     console.log('\n📱 检查登录状态...');
-    await page.goto('https://www.xiaohongshu.com', { waitUntil: 'networkidle' });
-    await page.waitForTimeout(2000);
+    await gotoPage(page, 'https://www.xiaohongshu.com');
     
     // 检查是否需要登录
     const needsLogin = await page.$('text=登录后查看搜索结果') || await page.$('text=登录');

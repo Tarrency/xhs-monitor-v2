@@ -39,10 +39,18 @@ async function login() {
   const context = await browser.newContext();
   const page = await context.newPage();
   
-  await page.goto('https://www.xiaohongshu.com');
+  // 网络不稳定时 goto 可能失败，但不影响后续手动登录
+  try {
+    await page.goto('https://www.xiaohongshu.com', {
+      waitUntil: 'domcontentloaded',
+      timeout: 60000
+    });
+  } catch (e) {
+    console.log(`\n⚠️ 页面加载失败 (${e.message})，请在浏览器中手动访问 xiaohongshu.com 并登录`);
+  }
   
-  console.log('请在浏览器中完成登录...');
-  console.log(`登录完成后运行: touch ${LOGIN_SIGNAL_FILE}`);
+  console.log('\n请在浏览器中完成登录...');
+  console.log(`登录完成后，另开终端运行:\n  touch ${LOGIN_SIGNAL_FILE}\n`);
   
   // 等待信号文件
   const start = Date.now();
