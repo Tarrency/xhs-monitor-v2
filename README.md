@@ -181,12 +181,6 @@ xhs-monitor-v3/
 **Q: 登录脚本卡住不动？**  
 登录完成后需要 `touch memory/.login-complete`，不是按回车。
 
-**Q: 筛选「一周内」不生效？**  
-必须三步：筛选 → 一周内 → **收起**。只选「一周内」不会应用。
-
-**Q: 详情页显示 page unavailable？**  
-不要直接跳转笔记 URL，需在搜索结果页点击卡片打开弹层。
-
 **Q: 报告在哪里？**  
 `skills/xhs-monitor/memory/reports/`，不是项目根目录的 `memory/`。
 
@@ -197,4 +191,4 @@ xhs-monitor-v3/
 
 ## License
 
-Internal demo project.
+MIT License.
